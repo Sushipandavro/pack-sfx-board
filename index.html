@@ -411,7 +411,7 @@ ${has ? `<section class="try" id="try"><h3>Try your sound</h3><p class="small">P
 <div class="two" id="tune" hidden><label for="shift">Start later or earlier (ms)<input type="number" id="shift" step="5" value="0" min="-2000" max="5000"></label><label for="vol">Volume <span id="volt"></span><input type="range" id="vol" min="0" max="150" value="80"></label></div></section>` : ''}</div>
 <div><section>${tab === 'units' && r.unit ? `<div class="ctl" style="margin:0 0 12px"><b>${esc(r.name)}</b></div>${workSel(r)}<br><br>` : ''}<p class="brief">${esc(r.brief)}</p><dl><dt>You see</dt><dd>${esc(r.what)}</dd><dt>When</dt><dd>${esc(r.when)}</dd><dt>Length</dt><dd>${sec(r.length)}, ${r.loop ? 'loop' : 'one-shot'}</dd><dt>Heard</dt><dd>${r.space === '2D' ? '2D, the same everywhere: stereo' : 'from a spot in the world: mono'}</dd></dl></section>
 ${r.odd ? `<section class="odd"><h3>Odd today</h3><p>${esc(r.odd)}</p></section>` : ''}
-<section><h3>${r.files.length > 1 ? `Deliver ${r.files.length} versions` : 'Deliver this file'}</h3><pre class="names">${r.files.map(esc).join('\n')}</pre><div class="ctl"><button id="copy">${r.files.length > 1 ? 'Copy names' : 'Copy name'}</button></div></section>
+<section><h3>${r.files.length > 1 ? `Deliver ${r.files.length} versions` : 'Deliver this file'}</h3><pre class="names">${r.files.map(esc).join('\n')}</pre><div class="ctl"><button id="copy">${r.files.length > 1 ? 'Copy names' : 'Copy name'}</button>${has && window.FILES ? '<button id="save">Save the clip</button>' : ''}</div></section>
 <section><h3>Plays now</h3>${r.now.length ? r.now.map(soundHtml).join('') : '<p>Nothing. This moment is silent.</p>'}</section>
 <section><h3><label for="note">Note</label></h3><textarea id="note" maxlength="4000" placeholder="Questions, ideas, what is still missing"></textarea><p class="saved" role="status"></p></section></div>`
 }
@@ -558,6 +558,7 @@ document.addEventListener('click', e => {
   else if (d.t && clip) clip.seek(clip.r.before + +d.t)
   else if (b.id === 'go') clip?.toggle()
   else if (b.id === 'copy') copy(byId.get(open).files.join('\n'), b)
+  else if (b.id === 'save') give(byId.get(open).file, u => { const a = document.createElement('a'); a.href = u; a.download = open + '.mp4'; document.body.append(a); a.click(); a.remove() })
   else if (b.id === 'clear') { clearAll(); draw() }
   else if (b.id === 'fbtn') { const on = $('#filters').classList.toggle('show'); b.setAttribute('aria-expanded', on); if (on) $('#filters').scrollIntoView({ block: 'start' }) }
 })
