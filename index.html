@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack SFX board</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#14151c);--pane:light-dark(#f3f3f0,#1d1f29);--ink:light-dark(#14151c,#f4f4f1);--soft:light-dark(#555964,#b2b6c2);--rule:light-dark(#d9d9d4,#343746);
+--sky:light-dark(#2cb6ff,#0b5f92);--onsky:light-dark(#0b1a26,#fff);--dim:light-dark(#0b1a2633,#00000055);--full:light-dark(#14151c,#b4ff00);
+--act:light-dark(#0467a3,#7cd8ff);--onact:light-dark(#fff,#0b1a26);
+--red:#e0162a;--gold:#ffc21c;--ash:light-dark(#c9ccd4,#565b6b);
+--none:light-dark(#b8081e,#ff8d8d);--borrowed:light-dark(#8a4b00,#ffc25e);--own:light-dark(#0b6e1c,#7fe87f);--dead:light-dark(#555964,#b2b6c2);--broken:light-dark(#8a0fb8,#f09cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:var(--nav,120px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left))}
+h1,h2,h3{line-height:1.1;margin:0}h1,h2,.w,.big{font-style:italic;font-weight:800}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:17px;font-weight:800;margin-bottom:8px}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,.btn{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:6px 12px;cursor:pointer}
+button:hover,select:hover,.btn:hover{border-color:var(--ink)}
+input[type=search],input[type=number],textarea{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:8px 12px;width:100%}
+input[type=range]{accent-color:var(--act);min-height:44px;width:100%;margin:0}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+a{color:var(--act)}
+.link{border:0;background:none;padding:0 4px;color:var(--act);text-decoration:underline;text-align:start;overflow-wrap:anywhere}
+
+header{background:var(--sky);color:var(--onsky);padding-block:22px 20px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px;align-items:end}
+.big{font-size:clamp(20px,2.6vw,28px);line-height:1.15;margin-top:8px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:104px minmax(0,1fr) 168px;gap:12px;align-items:center;font-weight:700}
+.bar i{display:block;height:18px;background:var(--dim);transform:skewX(-12deg)}.bar b{display:block;height:100%;background:var(--full)}
+#sync{margin-top:14px;font-size:15px;font-weight:700}#sync button{margin-inline-start:8px;color:var(--ink)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.tabs{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;gap:4px}
+.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:12px;min-height:48px}
+.tabs a[aria-current]{background:var(--ink);color:var(--bg)}
+.tabs a:focus-visible{outline-offset:-4px}
+.tools{display:flex;gap:8px;padding-block:8px;align-items:center}.tools input{flex:1 1 200px}
+#filters{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#filters select{flex:1 1 140px;max-width:240px}
+#filters select.on{border:2px solid var(--act);font-weight:700}
+.count{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:52px;color:var(--soft)}
+
+main>*{scroll-margin-top:4px}
+main{padding-bottom:80px;min-height:70vh}
+.sec{margin:28px 0 4px;display:flex;gap:12px;align-items:center}
+.area{margin:22px 0 6px;font-size:18px}
+.area span{color:var(--soft);font-weight:500}
+.item{border-top:1px solid var(--rule);content-visibility:auto;contain-intrinsic-size:auto 97px}
+.item.open{content-visibility:visible;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr) 34px 124px 72px 44px 148px;gap:14px;align-items:center;padding-block:12px;position:relative}
+.item:not(.open) .row:hover{background:var(--pane)}
+.peek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}.peek.on{opacity:1}
+.still{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--pane) 0 0/600% 600% no-repeat;display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center}
+.name{border:0;background:none;padding:0;text-align:start;min-height:0;display:block;width:100%;font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.name::after{content:"";position:absolute;inset:0}.row>.play,.row>.work{position:relative;z-index:1}
+.name:focus-visible{outline:none}.name:focus-visible::after{outline:3px solid var(--act);outline-offset:-2px}
+.sub{color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{display:inline-grid;place-items:center;width:30px;height:28px;font-size:17px;transform:skewX(-10deg);background:var(--ash);flex:none}
+.w.A{background:var(--red);color:#fff}.w.B{background:var(--gold);color:#14151c}
+.st{display:inline-flex;gap:7px;align-items:center;font-weight:700;font-size:15px;white-space:nowrap}
+.st svg{width:15px;height:15px;flex:none}
+.st.none{color:var(--none)}.st.borrowed{color:var(--borrowed)}.st.own{color:var(--own)}.st.dead{color:var(--dead)}.st.broken{color:var(--broken)}
+.len{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;border:1px solid currentColor;border-radius:3px;padding:0 6px;margin-inline-start:8px;vertical-align:2px;white-space:nowrap}
+.play{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
+.play svg{width:16px;height:16px;fill:currentColor}.play.on{background:var(--act);color:var(--onact);border-color:var(--act)}
+.work{width:100%;font-weight:700;padding-inline:8px}
+.work.go{background:var(--gold);color:#14151c}.work.done{background:var(--ink);color:var(--bg)}
+.work option{background:var(--bg);color:var(--ink)}
+
+.panel{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 32px;padding-block:8px 28px}
+.panel section{margin-bottom:22px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#14151c;cursor:pointer}
+.noclip{aspect-ratio:16/6;background:var(--pane);display:grid;place-items:center;padding:20px;text-align:center}
+.line{position:relative;height:58px;margin-top:10px;background:var(--pane)}
+.span{position:absolute;top:0;bottom:0;background:light-dark(#bfe7ff,#134a6b);border-inline-start:3px solid var(--act)}
+.tick{position:absolute;top:0;width:2px;height:34px;background:var(--red)}
+.tick b{position:absolute;top:0;left:2px;background:var(--red);color:#fff;font-size:13px;line-height:18px;min-width:18px;text-align:center}
+.tick.end b{left:auto;right:2px}
+.hear{position:absolute;bottom:4px;width:5px;height:12px;background:var(--soft)}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.line input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.line:focus-within{outline:3px solid var(--act);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.seg{display:flex}.seg button{min-width:46px;border-radius:0;margin-inline-start:-1px;padding-inline:11px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{color:var(--soft);cursor:not-allowed}
+.time{font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+.marks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px}
+.marks button{border:0;background:none;padding:0;text-align:start;font-variant-numeric:tabular-nums}.marks button:hover{text-decoration:underline}
+.marks i{font-style:normal;background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:1px 6px;margin-inline-end:6px}
+.small{font-size:15px;color:var(--soft)}
+.brief{font-size:19px;line-height:1.45;font-weight:700}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:14px 0 0}dt{color:var(--soft)}dd{margin:0}
+.names{margin:0;background:var(--pane);padding:10px 12px;font:15px/1.6 Consolas,ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.try{background:var(--pane);padding:16px}.try.over{outline:3px dashed var(--act)}
+.btn{display:inline-flex;align-items:center;position:relative;font-weight:700}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.btn:focus-within{outline:3px solid var(--act);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;margin-top:10px}
+.snd{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;margin-bottom:16px;align-items:center}
+.snd .wave{display:block;width:100%;height:36px;fill:var(--soft)}.snd .wave .hit{fill:var(--red)}
+.snd>div:last-child{grid-column:2}
+.snd ul{margin:4px 0 0;padding-inline-start:18px;font-size:15px}
+.odd{border:2px solid var(--gold);padding:12px 14px}
+.saved{font-size:15px;color:var(--soft);min-height:24px}
+textarea{min-height:88px;resize:vertical}
+
+.unit{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);gap:14px;padding-block:12px;align-items:center}
+.unit .u{font-weight:800;font-size:18px;line-height:1.3}
+.cell{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;position:relative;padding:6px}
+.cell:hover,.cell.sel{background:var(--pane)}.cell.sel{outline:2px solid var(--ink)}
+.cell .name{font-size:16px}.cell .meta{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:14px}.cell .st{font-size:14px}.cell .w{width:24px;height:22px;font-size:14px}
+.cell .play{position:relative;z-index:1}
+.dot{display:inline-block;width:12px;height:12px;margin-inline-end:6px;transform:skewX(-10deg)}
+.sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:12px 0 8px}
+.sets>div{border-top:2px solid var(--ink);padding-top:8px}
+.part{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;padding-top:28px}.how ul{margin:0;padding-inline-start:20px}.how li{margin-bottom:8px;max-width:62ch}.how li .w,.how li .st{vertical-align:middle;margin-inline-end:4px}
+.none-here{padding:40px 0}
+kbd{font:700 14px Consolas,monospace;border:1px solid var(--rule);border-bottom-width:3px;border-radius:4px;padding:1px 6px}
+#fbtn{display:none}
+
+@media(max-width:1000px){.row{grid-template-columns:112px minmax(0,1fr) 34px 44px 140px;gap:10px 12px}.row .st{grid-column:2;grid-row:2;justify-self:start}.row .len{display:none}.row>.still,.row>.w,.row>.play,.row>.noplay,.row>.work{grid-row:1/3}.row>.still{grid-column:1}.row>div:nth-child(2){grid-column:2;grid-row:1}.row>.w{grid-column:3}.row>.play,.row>.noplay{grid-column:4}.row>.work{grid-column:5}
+.sets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+header{padding-block:16px 14px}.top{grid-template-columns:minmax(0,1fr);gap:14px}
+.bar{grid-template-columns:78px minmax(0,1fr) 116px;gap:10px;font-size:15px}.bar i{height:14px}
+#fbtn{display:block;white-space:nowrap}.row>.noplay{display:none}#filters:not(.show){display:none}#filters select{flex:1 1 44%;max-width:none}
+.tools .txt{display:none}
+.row{grid-template-columns:104px minmax(0,1fr) 34px;gap:8px 12px}.row>.still{grid-row:1/3;align-self:start}.row>div:nth-child(2){grid-row:1;grid-column:2}.row>.w{grid-row:1;grid-column:3;align-self:start}.row .st{grid-column:2/4;grid-row:2}
+.row>.play{grid-row:3;grid-column:1;justify-self:start}.row>.work{grid-row:3;grid-column:2/4}
+.sub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item{contain-intrinsic-size:auto 160px}
+.panel,.how{grid-template-columns:minmax(0,1fr)}.panel{gap:4px}.seg{width:100%}.seg button{flex:1 1 auto;padding-inline:6px}
+.unit{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(max-width:420px){.sets{gap:18px 16px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.bar b{transition:width .4s cubic-bezier(.2,1.4,.4,1)}.play:active{transform:scale(.9)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><div><h1>Pack SFX board</h1><p class="big" id="done"></p></div><div class="bars" id="bars"></div></div>
+<p id="sync" role="status"></p>
+</div></header>
+<nav aria-label="Lists"><div class="in">
+<div class="tabs" id="tabs"></div>
+<div class="tools" id="tools"><input type="search" id="q" aria-label="Search" placeholder="Search name, brief, sound"><button id="fbtn" aria-expanded="false" aria-controls="filters">Filters</button><button id="clear" hidden>Show everything</button></div>
+</div></nav>
+<main class="in"><div id="filters"></div><div class="count" id="count" role="status"></div><div id="list"></div></main>
+<template id="deliver"><div class="how">
+<section><h2>The file</h2><br><ul>
+<li>WAV, 48 kHz, 24 or 16 bit.</li>
+<li>Mono for sounds in the world. Stereo for menus and music. Each row says which one it is.</li>
+<li>No silence at the start. The file starts when the cue starts.</li>
+<li>Peak under -1 dB. Leave the volume to the game: we set it there.</li>
+<li>A loop has no click where the end meets the start.</li>
+<li>Under 20 MB and under 7 minutes. That is the Roblox limit.</li></ul></section>
+<section><h2>The name</h2><br><ul>
+<li>Use the file name exactly as it stands on the row. The copy button gives you all names of that row.</li>
+<li><code>_loop</code> at the end means that it keeps going.</li>
+<li><code>_1</code> to <code>_5</code> are versions of the same sound. Players hear it so often that one file gets tiring.</li></ul></section>
+<section><h2>What to make first</h2><br><ul>
+<li>A, B and C say how much a sound matters to players. Start with A.</li>
+<li><b class="w A">A</b> Everybody hears it, often or at a key moment: a reward, danger, money.</li>
+<li><b class="w B">B</b> The moment is clearly better with a new sound.</li>
+<li><b class="w C">C</b> Nice to have.</li></ul></section>
+<section><h2>Your rights</h2><br><ul>
+<li>Send only your own work, or material with a licence that allows games.</li>
+<li>The sounds on this page play in the game today. They are for reference only. Do not reuse them.</li></ul></section>
+<section><h2>What the states mean</h2><br><ul id="legend"></ul></section>
+<section><h2>Keys</h2><br><ul>
+<li><kbd>↑</kbd> <kbd>↓</kbd> go through the list</li><li><kbd>Enter</kbd> opens and closes a row</li><li><kbd>Space</kbd> plays the clip of the open row, or the sound of a closed one</li><li><kbd>Esc</kbd> closes the row</li><li>Mouse on a row: its clip plays in the small picture</li></ul></section>
+</div></template>
+<script>
+{
+/* The files of this page are locked (AES-GCM). The key is in the link behind #k= and stays in this browser. */
+const say = t => { document.getElementById('count').textContent = t }, START = '5bad7ad37f3fc0cfe559e5e2'
+const old = () => { try { return localStorage.getItem('sfxboard:key') } catch { return null } }, given = /^#k=([0-9a-f]{32})/i.exec(location.hash)?.[1], word = given || old()
+const KIND = { mp4: 'video/mp4', mp3: 'audio/mpeg', jpg: 'image/jpeg' }, wait = ms => new Promise(r => setTimeout(r, ms))
+addEventListener('hashchange', () => { if (/^#k=/.test(location.hash)) location.reload() }) // the full link pasted into a tab that is already open
+async function run() {
+  if (!word) return say('This page needs its full link, the one with the long code at the end. Ask for it again.')
+  say('Loading the list')
+  const key = await crypto.subtle.importKey('raw', Uint8Array.from(word.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt'])
+  const load = async name => {
+    for (let n = 1; ; n++) try {
+      const a = await fetch('f/' + name); if (!a.ok) throw new Error('answer ' + a.status)
+      const b = new Uint8Array(await a.arrayBuffer()); return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12))
+    } catch (e) { if (n === 3 || e.name === 'OperationError') throw e; await wait(400 * n) }
+  }
+  let start; try { start = JSON.parse(new TextDecoder().decode(await load(START))) } catch (e) { return say(e.name === 'OperationError' ? 'The code in this link is not right. Ask for the link again.' : 'The list did not load. Check your internet and reload the page.') }
+  if (given) { try { localStorage.setItem('sfxboard:key', given) } catch {} history.replaceState(null, '', location.pathname) }
+  const have = new Map(); window.BOARD = start.board
+  window.FILES = path => {
+    if (have.has(path)) return have.get(path)
+    const p = load(start.files[path]).then(d => { const u = URL.createObjectURL(new Blob([d], { type: KIND[path.split('.').pop()] })); have.set(path, u); return u }, e => { have.delete(path); throw e })
+    have.set(path, p); return p
+  }
+  say(''); const s = document.createElement('script'); s.textContent = document.getElementById('board').textContent; document.body.append(s)
+}
+run()
+}
+</script>
+<script type="text/plain" id="board">
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
+const D = Object.assign({ rows: [], sounds: {}, areas: [], keep: [], units: [], rarities: {} }, window.BOARD)
+const byId = new Map(D.rows.map(r => [r.id, r]))
+/* Every clip, sound and picture sheet comes through give(). window.FILES (the locked site) returns an address or a promise of one. */
+const give = (path, use, fail = () => {}) => { const u = window.FILES ? window.FILES(path) : path.split('/').map(encodeURIComponent).join('/'); typeof u === 'string' ? use(u) : u.then(use, fail) }
+for (const n of new Set(D.rows.filter(r => r.still).map(r => +r.still[0]))) give(`posters/sheet-${n}.jpg`, u => document.documentElement.style.setProperty('--sheet' + n, `url("${u}")`))
+const WORK = ['To do', 'Working on it', 'Delivered', 'In game', 'Keep'], DONE = new Set(['Delivered', 'In game', 'Keep'])
+const STATE = { none: ['No SFX', 'Nothing plays today.'], borrowed: ['Borrowed', 'Plays a sound that belongs to another moment.'], own: ['Has SFX', 'Has a sound of its own.'], dead: ['Never plays', 'The sound exists, but nothing plays it.'], broken: ['Broken', 'Should play, but players do not hear it.'] }
+const SHAPE = { none: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/>', borrowed: '<path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/>', own: '<circle cx="8" cy="8" r="7" fill="currentColor"/>', dead: '<path d="M2 8h12" stroke="currentColor" stroke-width="4"/>', broken: '<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="3.5"/>' }
+const TABS = { needs: 'Needs SFX', has: 'Has SFX', units: 'Units', music: 'Music and ambience', all: 'All', deliver: 'How to deliver' }
+const TAG = { testing: 'Testing place only', soon: 'Not out yet' }
+const isUnit = r => /^(unit|fight-set)-/.test(r.id) || r.area === 'Move extras'
+if (!D.rows.some(isUnit)) delete TABS.units
+const isMusic = r => /music|ambien/i.test(r.area) || r.now.some(n => /^(Track|Air)\./.test(n))
+const isNeed = r => /none|borrowed|broken/.test(r.state)
+const inTab = { needs: isNeed, has: r => !isNeed(r) && !isUnit(r) && !isMusic(r), units: isUnit, music: isMusic, all: () => true, deliver: () => false }
+const areaAt = new Map(D.areas.map((a, i) => [a, i]))
+const sec = n => (Math.round(n * 100) / 100) + ' s'
+const uses = new Map()
+for (const r of D.rows) for (const n of r.now) uses.set(n, [...(uses.get(n) || []), r])
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('sfxboard:' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sfxboard:' + k, JSON.stringify(v)); return true } catch { return false } } }
+
+/* ---- marks: shared in the artifact db (collection "work", one document per row), else in this browser ---- */
+const keep = new Set(D.keep), first = id => ({ state: keep.has(id) ? 'Keep' : 'To do', note: '' })
+let shared = new Map(), local = store.get('marks', {}), mode = window.claude?.use ? 'wait' : 'local', db = null, late = false
+const canStore = store.set('test', 1), queue = new Map(), busy = new Set(), failed = new Map()
+const mark = id => {
+  const m = { ...first(id), ...shared.get(id), ...local[id] }
+  if (!WORK.includes(m.state)) m.state = 'To do'
+  m.note = String(m.note ?? ''); return m
+}
+const ownMarks = () => Object.keys(local).filter(id => byId.has(id))
+function setMark(id, part) {
+  local[id] = { ...local[id], ...part }; canStore && store.set('marks', local)
+  if (mode === 'shared') { failed.delete(id); push(id) }
+  drawMark(id); drawTop(); drawSync()
+}
+async function push(id) {
+  if (busy.has(id) || mode !== 'shared' || !local[id]) return
+  busy.add(id); const sent = { ...local[id] }; let ok = false; drawSaved(id)
+  const doc = db.doc('work/' + id), go = () => shared.has(id) ? doc.update({ ...sent, at: Date.now() }) : doc.set({ ...first(id), ...sent, at: Date.now() })
+  try {
+    try { await go() } catch (e) { if (e?.code !== 'unavailable') throw e; await new Promise(r => setTimeout(r, 600 + Math.random() * 900)); await go() }
+    ok = true; shared.set(id, { ...first(id), ...shared.get(id), ...sent })
+    for (const k in sent) if (local[id]?.[k] === sent[k]) delete local[id][k]
+    if (!Object.keys(local[id] || {}).length) delete local[id]
+    canStore && store.set('marks', local)
+  } catch (e) {
+    failed.set(id, e?.code || 'error')
+    if (e?.code === 'invalid_argument') mode = 'look'
+    else if (/revoked|not_granted|capability|unavailable/.test(e?.code)) late = true
+  }
+  busy.delete(id); drawMark(id); drawTop(); drawSync()
+  if (ok && local[id]) push(id)
+}
+async function connect() {
+  if (mode !== 'wait') return
+  drawSync()
+  db = await window.claude.use('db').catch(() => null)
+  if (!db) { mode = 'local'; drawSync(); return }
+  const user = await window.claude.use('user').catch(() => null), may = user ? await user.can('data.write').catch(() => null) : null
+  const timer = setTimeout(() => { late = true; drawSync() }, 10000)
+  db.collection('work').onSnapshot(snap => {
+    const old = shared; shared = new Map(snap.docs.map(d => [d.id, d.data()]))
+    if (!snap.metadata.fromCache) { clearTimeout(timer); late = false; if (mode === 'wait') { mode = may === false ? 'look' : 'shared'; if (mode === 'shared') touched.forEach(push) } }
+    for (const id of new Set([...old.keys(), ...shared.keys()])) if (old.get(id) !== shared.get(id)) drawMark(id)
+    drawTop(); drawSync()
+  }, () => { clearTimeout(timer); mode = 'local'; drawMarks(); drawSync() })
+}
+const touched = new Set() // marks made in this visit before the db answered
+function drawSync() {
+  const n = ownMarks().filter(id => !busy.has(id)).length, el = $('#sync')
+  const here = canStore ? 'stay in this browser' : 'are lost when you close this page'
+  const text = mode === 'wait' ? (late ? 'The shared marks do not answer yet. New marks ' + here + ' until they do.' : 'Loading the shared marks.')
+    : mode === 'shared' ? (n ? `${n} ${n === 1 ? 'mark is' : 'marks are'} only in this browser, not saved for the others.` : 'Marks and notes are saved for everybody on this page.')
+    : mode === 'look' ? `You can read the shared marks but not change them. Your marks ${here}.` : `Marks and notes ${here}.`
+  if (el.dataset.t === text) return
+  el.dataset.t = text; el.textContent = text
+  if (mode === 'shared' && n) { const b = document.createElement('button'); b.textContent = 'Save for everybody'; b.onclick = () => ownMarks().forEach(push); el.append(b) }
+}
+const savedText = id => busy.has(id) ? 'Saving' : mode === 'shared' ? (failed.has(id) || local[id] ? 'Not saved for the others yet. It is kept in this browser.' : shared.has(id) ? 'Saved' : '')
+  : local[id] ? (canStore ? 'Kept in this browser only' : 'Not saved: this browser blocks storage') : ''
+function drawSaved(id) { if (open === id) { const e = $('.panel .saved'); if (e) e.textContent = savedText(id) } }
+function drawMark(id) {
+  const m = mark(id)
+  for (const s of $$(`select[data-work="${id}"]`)) { s.value = m.state; paintWork(s) }
+  if (open === id) { const n = $('#note'); if (n && n !== document.activeElement && n.value !== m.note) n.value = m.note; drawSaved(id) }
+}
+const drawMarks = () => D.rows.forEach(r => drawMark(r.id))
+const paintWork = s => s.className = 'work ' + (s.value === 'To do' ? '' : s.value === 'Working on it' ? 'go' : 'done')
+
+function drawTop() {
+  const done = D.rows.filter(r => DONE.has(mark(r.id).state)).length, live = D.rows.filter(r => mark(r.id).state === 'In game').length
+  $('#done').textContent = `${done} of ${D.rows.length} sounds done${live ? `, ${live} in the game` : ''}`
+  if (!$('#bars').children.length) $('#bars').innerHTML = ['A', 'B', 'C'].map(w => `<div class="bar" id="bar${w}"><span>${w} ${{ A: 'first', B: 'next', C: 'last' }[w]}</span><i><b></b></i><span></span></div>`).join('')
+  for (const w of 'ABC') {
+    const all = D.rows.filter(r => r.weight === w), left = all.filter(r => !DONE.has(mark(r.id).state)).length, el = $('#bar' + w)
+    $('b', el).style.width = (all.length ? 100 * (all.length - left) / all.length : 0) + '%'; el.lastElementChild.textContent = `${left} of ${all.length} left`
+  }
+}
+
+/* ---- list ---- */
+const F = { weight: '', state: '', work: '', area: '', space: '', tag: '', element: '', biome: '', rarity: '' }
+let tab = 'needs', open = null, words = []
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const unitRow = new Map()
+{ const at = new Map(D.units.flatMap(u => [[slug(u.key), u], ['=' + u.key, u]])); for (const r of D.rows) { const m = /^unit-(.+)-(move|ult)$/.exec(r.id), u = m && (at.get('=' + r.unit?.key) || at.get(m[1])); r.kind = r.unit?.kind; r.unit = u || null; if (u) unitRow.set(u.key + '.' + m[2], r) } }
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l12 7-12 7z"/></svg>', STOP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z"/></svg>'
+const badge = r => `<b class="w ${r.weight}" title="${{ A: 'Do first', B: 'Then this', C: 'Nice to have' }[r.weight]}">${r.weight}</b>`
+const stateTag = s => `<span class="st ${s}"><svg viewBox="0 0 16 16" aria-hidden="true">${SHAPE[s]}</svg>${STATE[s][0]}</span>`
+const still = r => r.still ? `<div class="still" style="background-image:var(--sheet${+r.still[0]});background-position:${r.still[1] * 20}% ${r.still[2] * 20}%"></div>` : `<div class="still">${typeof r.clip === 'string' ? 'No clip' : 'Clip follows'}</div>`
+const playBtn = (name, label) => D.sounds[name]?.src ? `<button class="play" data-play="${esc(name)}" aria-label="Play ${esc(label || name)}">${PLAY}</button>` : ''
+const nowBtn = r => { const n = r.now.find(n => D.sounds[n]?.src); return n ? playBtn(n, 'what ' + r.name + ' sounds like now') : '' }
+const workSel = r => `<select class="work" data-work="${r.id}" aria-label="Work state of ${esc(r.name)}">${WORK.map(w => `<option>${w}</option>`).join('')}</select>`
+const tagOf = r => r.tag ? `<span class="tag">${esc(TAG[r.tag] || r.tag)}</span>` : ''
+const rowHtml = r => `<div class="item" data-item="${r.id}"><div class="row">${still(r)}<div><button class="name" data-id="${r.id}" aria-expanded="false">${esc(r.name)}${tagOf(r)}</button><div class="sub">${esc(r.what)}</div></div>${badge(r)}${stateTag(r.state)}<span class="len">${r.loop ? 'loop ' : ''}${sec(r.length)}</span>${nowBtn(r) || '<span class="noplay"></span>'}${workSel(r)}</div></div>`
+const hay = r => r.hay ??= [r.name, r.area, r.what, r.brief, r.when, r.odd, r.id, ...r.now, ...r.now.flatMap(n => (D.sounds[n]?.layers || []).map(l => l.title)), r.unit?.name, r.unit?.element, r.kind].join(' ').toLowerCase()
+const pass = r => (!F.weight || r.weight === F.weight) && (!F.state || r.state === F.state) && (!F.work || mark(r.id).state === F.work) && (!F.area || r.area === F.area) && (!F.space || r.space === F.space)
+  && (!F.tag || (F.tag === 'live' ? !r.tag : r.tag === F.tag)) && words.every(w => hay(r).includes(w))
+const passUnit = u => (!F.element || u.element === F.element) && (!F.biome || u.biome === F.biome) && (!F.rarity || u.rarity === F.rarity)
+const order = (a, b) => (areaAt.get(a.area) - areaAt.get(b.area)) || (a.weight < b.weight ? -1 : a.weight > b.weight ? 1 : 0)
+function groups(rows) {
+  let html = '', area = null
+  for (const r of rows) { if (r.area !== area) { area = r.area; html += `<h3 class="area">${esc(area)} <span>${rows.filter(x => x.area === area).length}</span></h3>` } html += rowHtml(r) }
+  return html
+}
+function cellHtml(u, kind) {
+  const r = unitRow.get(u.key + '.' + kind), a = u[kind], word = kind === 'move' ? 'Move' : 'Ultimate', snd = playBtn(`Unit.${u.key}.${kind}`, `${u.name}, ${word}`)
+  if (!r) return `<div class="cell"><div class="still">${a ? 'Clip follows' : 'None'}</div><div><b>${esc(a?.name || word)}</b><div class="small">${a ? word + ', not on the list yet' : 'No ' + word.toLowerCase() + ' of its own'}</div></div>${snd}</div>`
+  return `<div class="cell" data-cell="${r.id}">${still(r)}<div><button class="name" data-id="${r.id}" aria-expanded="false">${esc(a?.name || r.name)}</button><div class="meta"><span>${word}${kind === 'ult' && r.kind ? ', ' + esc(r.kind) : ''}</span>${badge(r)}${stateTag(r.state)}</div></div>${nowBtn(r) || snd}</div>`
+}
+const ELEMENTS = ['Slash', 'Punch', 'Fire', 'Ice', 'Volt', 'Light', 'Dark', 'Magic'], PARTS = { Charge: 'winds up', Go: 'starts', Hit: 'hits', Big: 'last, biggest hit' }
+function unitsHtml() {
+  const list = D.units.filter(u => { const rs = ['move', 'ult'].map(k => unitRow.get(u.key + '.' + k)).filter(Boolean), plain = !words.length && !['weight', 'state', 'work', 'area', 'space', 'tag'].some(k => F[k]); return passUnit(u) && (plain || rs.some(pass) || (!rs.length && words.length && words.every(w => u.name.toLowerCase().includes(w)) && !['weight', 'state', 'work', 'area', 'space', 'tag'].some(k => F[k]))) })
+  const rest = D.rows.filter(r => isUnit(r) && !r.unit && pass(r) && !F.biome && !F.rarity && (!F.element || hay(r).includes(F.element.toLowerCase()))).sort(order)
+  const sets = ELEMENTS.filter(e => (!F.element || F.element === e) && !F.biome && !F.rarity && !words.length).map(e => `<div><h3>${e}</h3>${Object.keys(PARTS).map(p => {
+    const n = 'Fight.' + e + p, s = D.sounds[n], r = byId.get(`fight-set-${e.toLowerCase()}-${p.toLowerCase()}`)
+    return `<div class="part">${playBtn(n, e + ' ' + p) || '<span></span>'}<div>${r ? `<button class="link" data-go="${r.id}">${p}</button>` : `<b>${p}</b>`} <span class="small">${(uses.get(n) || []).some(r => r.state === 'dead') ? 'never plays today' : PARTS[p]}${s?.length ? ', ' + sec(s.length) : ''}</span></div></div>` }).join('')}</div>`).join('')
+  const lines = list.map(u => { const c = D.rarities[u.rarity]?.colour; return `<div class="item"><div class="unit"><div><div class="u">${esc(u.name)}</div><div class="small"><i class="dot" style="background:${/^#\w{6}$/.test(c) ? c : '#888'}"></i>${esc(u.rarity)}, ${esc(u.biome)}, ${esc(u.element)}</div></div>${cellHtml(u, 'move')}${cellHtml(u, 'ult')}</div></div>` }).join('')
+  return { n: list.length, rows: rest.length, html: (sets ? `<h2 class="sec">Eight element sets</h2><p class="small">Most unit moves are built from these. Each set has four parts.</p><div class="sets">${sets}</div>` : '') + groups(rest) + (lines ? `<h2 class="sec">Units</h2>${lines}` : '') }
+}
+let shown = []
+function draw() {
+  const was = open; stopAll(); if (open) shut(false)
+  $$('#tabs a').forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))
+  const cur = $('#tabs [aria-current]'), box = $('#tabs'); if (cur.offsetLeft < box.scrollLeft || cur.offsetLeft + cur.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = cur.offsetLeft - 16
+  const how = tab === 'deliver'; $('#tools').hidden = how; $('#filters').hidden = how; $('#count').hidden = how
+  const list = $('#list')
+  if (how) { list.replaceChildren($('#deliver').content.cloneNode(true)); $('#legend').innerHTML = Object.keys(STATE).map(s => `<li>${stateTag(s)} ${STATE[s][1]}</li>`).join(''); return }
+  drawFilters()
+  let text
+  if (tab === 'units') { const u = unitsHtml(); list.innerHTML = u.html; text = `${u.n} units` + (u.rows ? `, ${u.rows} more sounds` : ''); shown = $$('[data-id]', list).map(b => byId.get(b.dataset.id)) }
+  else {
+    shown = D.rows.filter(r => inTab[tab](r) && pass(r)).sort(order); const all = D.rows.filter(inTab[tab]).length
+    text = shown.length === all ? `${all} sounds` : `${shown.length} of ${all} sounds`
+    if (tab === 'needs') { const by = 'ABC'.split('').map(w => shown.filter(r => r.weight === w)); shown = by.flat(); list.innerHTML = by.map((l, i) => l.length ? `<h2 class="sec">${badge({ weight: 'ABC'[i] })} ${['Do these first', 'Then these', 'Nice to have'][i]}</h2>` + groups(l) : '').join('') }
+    else list.innerHTML = groups(shown)
+  }
+  $('#count').textContent = text
+  const any = words.length || Object.values(F).some(Boolean); $('#clear').hidden = !any
+  const on = Object.values(F).filter(Boolean).length; $('#fbtn').textContent = on ? `Filters (${on})` : 'Filters'
+  if (!list.children.length) list.innerHTML = `<p class="none-here">${any ? 'Nothing fits these filters. "Show everything" clears them.' : D.rows.length ? 'Nothing here.' : 'The list is empty: rows.js did not load or holds no rows.'}</p>`
+  $$('select[data-work]', list).forEach(s => { s.value = mark(s.dataset.work).state; paintWork(s) })
+  if (was && button(was)) openRow(was, { scroll: false })
+}
+function drawFilters() {
+  const rows = D.rows.filter(inTab[tab]), U = tab === 'units'
+  const opt = { weight: ['A, B and C', [['A', 'A: do first'], ['B', 'B: then these'], ['C', 'C: nice to have']]], state: ['Every state', Object.keys(STATE).filter(s => rows.some(r => r.state === s)).map(s => [s, STATE[s][0]])], work: ['All work', WORK.map(w => [w, w])],
+    area: ['Every area', D.areas.filter(a => rows.some(r => r.area === a)).map(a => [a, a])], space: ['2D and world', [['2D', '2D, menus'], ['world', 'In the world']]], tag: ['Live or not', [['live', 'In the live game'], ['testing', TAG.testing], ['soon', TAG.soon]]] }
+  if (U) Object.assign(opt, { element: ['Every element', ELEMENTS.map(e => [e, e])], biome: ['Every biome', [...new Set(D.units.map(u => u.biome))].map(b => [b, b])], rarity: ['Every rarity', Object.keys(D.rarities).filter(k => D.units.some(u => u.rarity === k)).sort((a, b) => D.rarities[a].order - D.rarities[b].order).map(b => [b, b])] })
+  for (const k in F) if (F[k] && !opt[k]?.[1].some(o => o[0] === F[k])) F[k] = ''
+  const html = Object.entries(opt).map(([k, [all, o]]) => `<select id="f-${k}" data-f="${k}" aria-label="${all}" class="${F[k] ? 'on' : ''}"><option value="">${all}</option>${o.map(([v, t]) => `<option value="${esc(v)}"${F[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`).join('')
+  const box = $('#filters'), had = document.activeElement?.id; if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; if (had?.startsWith('f-')) $('#' + had)?.focus() }
+}
+function clearAll() { for (const k in F) F[k] = ''; words = []; $('#q').value = '' }
+
+/* ---- open row ---- */
+const button = id => $(`#list [data-id="${id}"]`)
+function soundHtml(n) {
+  const s = D.sounds[n]; if (!s) return `<div class="snd"><span></span><div><b>${esc(n)}</b></div><div class="small">No facts about this sound yet.</div></div>`
+  const wave = s.wave?.length ? `<svg class="wave" viewBox="0 0 ${s.wave.length * 4} 40" preserveAspectRatio="none" aria-hidden="true">${s.wave.map((v, i) => { const h = Math.max(1, +v * .38); return `<rect x="${i * 4}" y="${20 - h / 2}" width="3" height="${h}"/>` }).join('')}</svg>` : ''
+  const level = { quiet: 'quiet in the game', normal: 'normal loudness in the game', loud: 'loud in the game' }[s.level] || ''
+  const other = [n, ...(s.same || [])].flatMap(x => uses.get(x) || []).filter((r, i, a) => r.id !== open && a.indexOf(r) === i)
+  return `<div class="snd">${playBtn(n) || '<span></span>'}<div><b>${esc(n)}</b>${wave}</div><div>
+<p class="small">${[s.length ? sec(s.length) : '', level + (typeof s.loud === 'number' ? ` (${s.loud} LUFS)` : ''), s.loop ? 'loop' : '', s.ours ? 'our own file' : ''].filter(Boolean).join(', ')}${s.as ? '. ' + esc(s.as) : ''}</p>
+${s.layers?.length ? `<ul>${s.layers.map(l => `<li>${esc(l.title || 'File ' + l.id)} <span class="small">${['volume ' + l.volume, l.speed && l.speed !== 1 ? 'speed ' + l.speed : '', l.start ? `starts ${l.start} s into the file` : '', l.wait ? `after ${l.wait} s` : '', l.cut ? `cut after ${l.cut} s` : ''].filter(Boolean).map(esc).join(', ')}</span></li>`).join('')}</ul>` : ''}
+${other.length ? `<p class="small">Same file in: ${other.slice(0, 12).map(r => `<button class="link" data-go="${r.id}">${esc(r.name)}</button>`).join(' ')}${other.length > 12 ? ` and ${other.length - 12} more` : ''}</p>` : ''}</div></div>`
+}
+let rate = 1, how = store.get('how', 'game'); if (!/^(game|silent)$/.test(how)) how = 'game'
+function panelHtml(r) {
+  const has = !!r.file, reason = typeof r.clip === 'string' && r.clip
+  return `<div><section>${has ? `<video id="clip" playsinline preload="auto"></video>` : `<div class="noclip"><p>${reason ? 'No clip: ' + esc(reason) : 'The clip is not here yet.'}</p></div>`}
+<div class="line" id="line"></div>
+${has ? `<div class="ctl"><button class="play" id="go" aria-label="Play the clip">${PLAY}</button><div class="seg" role="group" aria-label="Sound of the clip"><button data-how="game">Game sound</button><button data-how="silent">No sound</button><button data-how="mine" disabled>Your sound</button></div><div class="seg" role="group" aria-label="Speed">${[.25, .5, .75, 1].map(x => `<button data-rate="${x}">${x}x</button>`).join('')}</div><span class="time" id="time"></span></div>` : ''}
+${r.marks.length ? `<ol class="marks">${r.marks.map((m, i) => `<li><button data-t="${+m.t}"><i>${i + 1}</i>${(+m.t).toFixed(2)} s ${esc(m.what)}</button></li>`).join('')}</ol>` : ''}
+<p class="small" style="margin-top:8px">Blue is where your sound goes: it starts at 0 and lasts ${sec(r.length)}.${r.near.length ? ` You also hear in the clip: ${r.near.map(esc).join(', ')}.` : ''}</p></section>
+${has ? `<section class="try" id="try"><h3>Try your sound</h3><p class="small">Pick or drop a file. It starts exactly at 0 in the clip. It never leaves your PC.</p>
+<div class="ctl"><label class="btn">Choose a file<input type="file" id="pick" accept="audio/*,.wav"></label><span id="mine"></span></div><div id="facts" class="small"></div>
+<div class="two" id="tune" hidden><label for="shift">Start later or earlier (ms)<input type="number" id="shift" step="5" value="0" min="-2000" max="5000"></label><label for="vol">Volume <span id="volt"></span><input type="range" id="vol" min="0" max="150" value="80"></label></div></section>` : ''}</div>
+<div><section>${tab === 'units' && r.unit ? `<div class="ctl" style="margin:0 0 12px"><b>${esc(r.name)}</b></div>${workSel(r)}<br><br>` : ''}<p class="brief">${esc(r.brief)}</p><dl><dt>You see</dt><dd>${esc(r.what)}</dd><dt>When</dt><dd>${esc(r.when)}</dd><dt>Length</dt><dd>${sec(r.length)}, ${r.loop ? 'loop' : 'one-shot'}</dd><dt>Heard</dt><dd>${r.space === '2D' ? '2D, the same everywhere: stereo' : 'from a spot in the world: mono'}</dd></dl></section>
+${r.odd ? `<section class="odd"><h3>Odd today</h3><p>${esc(r.odd)}</p></section>` : ''}
+<section><h3>${r.files.length > 1 ? `Deliver ${r.files.length} versions` : 'Deliver this file'}</h3><pre class="names">${r.files.map(esc).join('\n')}</pre><div class="ctl"><button id="copy">${r.files.length > 1 ? 'Copy names' : 'Copy name'}</button></div></section>
+<section><h3>Plays now</h3>${r.now.length ? r.now.map(soundHtml).join('') : '<p>Nothing. This moment is silent.</p>'}</section>
+<section><h3><label for="note">Note</label></h3><textarea id="note" maxlength="4000" placeholder="Questions, ideas, what is still missing"></textarea><p class="saved" role="status"></p></section></div>`
+}
+function openRow(id, { scroll = true, focus = false, play = false } = {}) {
+  const b = button(id), r = byId.get(id); if (!b || !r) return false
+  if (open && open !== id) shut(false)
+  if (open === id) return true
+  stopAll(); unpeek(); open = id; b.setAttribute('aria-expanded', 'true'); const item = b.closest('.item'); item.classList.add('open'); b.closest('.cell')?.classList.add('sel')
+  const p = document.createElement('div'); p.className = 'panel'; p.innerHTML = panelHtml(r); item.append(p)
+  const m = mark(id); $('#note').value = m.note; $$('select[data-work]', p).forEach(s => { s.value = m.state; paintWork(s) }); drawSaved(id)
+  setLine(r); r.file ? setClip(r, play) : 0
+  if (scroll) (r.unit && tab === 'units' ? p : item).scrollIntoView({ block: 'start' }); if (focus) b.focus({ preventScroll: true })
+  if (location.hash !== '#' + id) history.replaceState(history.state, '', '#' + id)
+  return true
+}
+function shut(hash = true) {
+  if (!open) return
+  flushNote(); stopAll(); const v = $('#clip'); if (v) { v.removeAttribute('src'); v.load() }
+  const p = $('.panel'), item = p?.closest('.item'); p?.remove(); item?.classList.remove('open'); $$('.cell.sel').forEach(c => c.classList.remove('sel')); button(open)?.setAttribute('aria-expanded', 'false'); open = null; clip = null
+  if (hash) history.replaceState(history.state, '', '#' + tab)
+}
+let clip = null, span = 1
+const before = r => r.file ? r.before : 0
+function setLine(r) {
+  span = clip?.v.duration || before(r) + r.length + (r.file ? .6 : 0); const at = t => 100 * (t + before(r)) / span
+  $('#line').innerHTML = `<div class="span" style="left:${at(0)}%;width:${Math.min(100 - at(0), 100 * r.length / span)}%"></div>${r.heard.filter(h => at(h[0]) >= 0 && at(h[0]) < 100).map(h => `<div class="hear" title="${esc(h[1])}" style="left:${at(h[0])}%"></div>`).join('')}${r.marks.map((m, i) => `<div class="tick${at(m.t) > 90 ? ' end' : ''}" data-at="${+m.t}" style="left:min(${at(m.t)}%,100% - 2px)"><b>${i + 1}</b></div>`).join('')}${r.file ? `<div class="head" style="left:0"></div><input type="range" id="seek" aria-label="Place in the clip" min="0" max="${span}" step="0.01" value="0">` : ''}`
+}
+
+/* ---- the small picture plays its clip without sound: under the mouse, or in the middle of a touch screen ---- */
+let peek = null, peekRow = null, peekT = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)')
+function unpeek() { clearTimeout(peekT); peekRow = null; if (peek) { peek.pause(); peek.removeAttribute('src'); peek.load(); peek.remove(); peek = null } }
+function peekAt(row) {
+  if (row === peekRow) return
+  unpeek(); const r = byId.get(row?.closest('[data-item],[data-cell]')?.dataset.item ?? row?.dataset.cell), box = row?.querySelector('.still')
+  if (!r?.file || !box || calm.matches || row.closest('.item.open')) return
+  peekRow = row; peekT = setTimeout(() => give(r.file, u => {
+    if (peekRow !== row || !box.isConnected) return
+    const v = peek = document.createElement('video'); v.className = 'peek'; v.muted = v.loop = v.playsInline = true; v.onplaying = () => v.classList.add('on'); box.append(v); v.src = u; v.play().catch(() => {})
+  }), 120)
+}
+$('#list').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') peekAt(e.target.closest('.row,.cell')) })
+$('#list').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') unpeek() })
+if (matchMedia('(hover: none)').matches && window.IntersectionObserver) {
+  const mid = new IntersectionObserver(seen => { for (const s of seen) if (s.isIntersecting) peekAt(s.target); else if (s.target === peekRow) unpeek() }, { rootMargin: '-42% 0px -42% 0px' })
+  new MutationObserver(all => { for (const m of all) for (const a of m.addedNodes) if (a.nodeType === 1) for (const row of a.matches('.row') ? [a] : a.querySelectorAll('.row')) mid.observe(row) }).observe($('#list'), { childList: true, subtree: true })
+}
+
+/* ---- one player for the game's sounds, one for the clip, one for the designer's file ---- */
+const speaker = new Audio(); let playing = null
+function lampPlay() { $$('[data-play]').forEach(b => { const on = b.dataset.play === playing; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.innerHTML = on ? STOP : PLAY } }) }
+function stopSound() { if (!playing) return; playing = null; speaker.pause(); lampPlay() }
+function stopAll() { stopSound(); clip?.pause() }
+function playSound(n) {
+  if (playing === n) return stopSound()
+  stopAll(); playing = n; lampPlay(); const lost = e => { if (e?.name !== 'AbortError' && playing === n) { playing = null; lampPlay() } }
+  give(D.sounds[n].src, u => { if (playing === n) { speaker.src = u; speaker.play().catch(lost) } }, lost)
+}
+speaker.onended = speaker.onerror = () => { playing = null; lampPlay() }
+
+const mine = new Map() // row id -> { name, buf, shift, vol }
+let ctx, gain
+function audio() { if (!ctx) { ctx = new AudioContext({ sampleRate: 48000 }); gain = ctx.createGain(); gain.connect(ctx.destination) } return ctx }
+/* The moment on the audio clock at which something is heard at the page time `ms`. */
+function audioAt(ms) { const o = ctx.getOutputTimestamp?.(); return o?.performanceTime && o.contextTime ? o.contextTime + (ms - o.performanceTime) / 1000 : ctx.currentTime + (ctx.outputLatency || 0) + (ms - performance.now()) / 1000 }
+function setClip(r, play) {
+  const v = $('#clip'), my = () => mine.get(r.id); let src = null, startAt = 0, off = [], watch = 0, again = 0, sound = how, ready = false, want = play
+  const c = clip = { v, r, pause() { want = false; clearTimeout(again); again = 0; v.pause(); quiet() } }
+  if (r.still) { v.style.background = `#14151c var(--sheet${+r.still[0]}) ${r.still[1] * 20}% ${r.still[2] * 20}%/600% 600%` }
+  function quiet() { if (src) { try { src.stop() } catch {} src.disconnect(); src = null } off = []; watch++ }
+  /* Every shown frame says when it is on screen. The middle value of those is the clip's clock; the sound is put on it and moved until 60 ms before it starts. */
+  function follow() {
+    quiet(); if (sound !== 'mine' || !my()) return
+    const me = watch, step = (now, meta) => {
+      if (me !== watch || v.paused || clip !== c) return
+      off.push((meta?.expectedDisplayTime ?? now) - (meta?.mediaTime ?? v.currentTime) * 1000 / v.playbackRate); if (off.length > 9) off.shift()
+      const zero = [...off].sort((a, b) => a - b)[off.length >> 1], due = audioAt(zero + (r.before + my().shift / 1000) * 1000 / v.playbackRate), t = ctx.currentTime
+      if (!src || (startAt - t > .06 && Math.abs(due - startAt) > .003)) put(due, t)
+      if (!src || startAt - ctx.currentTime > .06) next(step)
+    }, next = f => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)
+    next(step)
+  }
+  function put(due, t) {
+    if (src) { try { src.stop() } catch {} src.disconnect() }
+    src = ctx.createBufferSource(); src.buffer = my().buf; src.playbackRate.value = v.playbackRate; src.loop = r.loop; gain.gain.value = my().vol / 100; src.connect(gain)
+    const s = src; s.onended = () => { if (src === s) s.over = true }
+    const lateBy = t + .01 - due; startAt = due
+    if (lateBy <= 0) src.start(due); else { const into = lateBy * v.playbackRate; if (r.loop) src.start(t + .01, into % src.buffer.duration); else if (into < src.buffer.duration) src.start(t + .01, into); else src.over = true }
+  }
+  async function start() { stopSound(); if (!ready) { want = true; return } clearTimeout(again); again = 0; if (sound === 'mine') await audio().resume(); if (clip !== c) return; if (v.ended) v.currentTime = 0; v.play().catch(() => {}) }
+  c.toggle = () => v.paused && !again ? start() : c.pause()
+  c.mode = m => { sound = m; if (m !== 'mine') { how = m; store.set('how', m) } v.muted = m !== 'game'; v.loop = m !== 'mine'; $$('[data-how]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.how === m); if (b.dataset.how === 'mine') b.disabled = !my() }); if (!v.paused) follow() }
+  c.rate = x => { rate = x; v.playbackRate = x; $$('[data-rate]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.rate === x)); if (!v.paused) follow() }
+  c.seek = t => { clearTimeout(again); again = 0; v.currentTime = Math.max(0, Math.min(t, (v.duration || span) - .01)) }
+  const face = () => { const on = !v.paused || !!again, b = $('#go'); if (b && clip === c) { b.classList.toggle('on', on); b.innerHTML = on ? STOP : PLAY; b.setAttribute('aria-label', on ? 'Stop the clip' : 'Play the clip') } }
+  v.onplaying = () => { face(); follow() }; v.onseeking = quiet; v.onseeked = () => { if (!v.paused) follow() }
+  v.onpause = () => { if (!v.ended) quiet(); face() }
+  v.onended = () => { // only with the designer's sound: let it ring out, then go round
+    const s = src, rest = s && !r.loop && !s.over ? startAt + s.buffer.duration / v.playbackRate - ctx.currentTime : 0
+    again = setTimeout(() => { again = 0; if (clip === c) start() }, Math.max(0, rest) * 1000 + 300); if (r.loop) quiet(); face()
+  }
+  v.onloadedmetadata = () => { if (clip === c) setLine(r) }
+  v.onerror = () => { if (clip === c && v.getAttribute('src')) $('#time').textContent = 'This clip does not load.' }
+  v.onclick = c.toggle
+  const tick = () => { if (clip !== c || !v.isConnected) return; const t = v.currentTime, h = $('.head'), s = $('#seek'); if (h && c.t !== t) { c.t = t; h.style.left = `min(${100 * t / span}%, 100% - 2px)`; if (s !== document.activeElement || !v.paused) s.value = t; $('#time').textContent = (t - r.before).toFixed(2) + ' s' } requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+  c.mode(how); c.rate(rate); showMine(r)
+  give(r.file, u => { if (clip !== c) return; ready = true; v.src = u; v.playbackRate = rate; if (want) start() }, () => { if (clip === c) $('#time').textContent = 'This clip does not load.' })
+}
+function showMine(r) { const m = mine.get(r.id); $('#tune').hidden = !m; $('#mine').textContent = m ? m.name : ''; $('#facts').textContent = m ? m.facts : ''; if (m) { $('#shift').value = m.shift; $('#vol').value = m.vol; $('#volt').textContent = m.vol + '%' } }
+function wavHead(b) { // rate, channels and bits as they stand in the file
+  const d = new DataView(b), id = o => String.fromCharCode(...new Uint8Array(b, o, 4)); if (b.byteLength < 44 || id(0) !== 'RIFF' || id(8) !== 'WAVE') return null
+  for (let o = 12; o + 8 <= b.byteLength; o += 8 + d.getUint32(o + 4, true) + (d.getUint32(o + 4, true) & 1)) if (id(o) === 'fmt ' && o + 24 <= b.byteLength) return { ch: d.getUint16(o + 10, true), hz: d.getUint32(o + 12, true), bit: d.getUint16(o + 22, true) }
+  return null
+}
+async function takeFile(file) {
+  const r = byId.get(open), c = clip; if (!file || !c) return
+  $('#mine').textContent = file.name; $('#facts').textContent = 'Reading the file'
+  try {
+    const raw = await file.arrayBuffer(), h = wavHead(raw), buf = await audio().decodeAudioData(raw); let peak = 0, start = -1
+    for (let k = 0; k < buf.numberOfChannels; k++) { const s = buf.getChannelData(k); for (let i = 0; i < s.length; i++) { const x = Math.abs(s[i]); if (x > peak) peak = x; if (x > .003 && (start < 0 || i < start)) start = i } }
+    const quietMs = start < 0 ? 0 : Math.round(start / 48), db = peak ? 20 * Math.log10(peak) : -Infinity
+    const facts = [sec(buf.duration) + ` (wanted ${sec(r.length)})`, h ? `WAV ${h.hz / 1000} kHz, ${h.bit} bit, ${h.ch === 1 ? 'mono' : h.ch === 2 ? 'stereo' : h.ch + ' channels'}` : 'not a WAV file', peak ? `peak ${db.toFixed(1)} dB${db > -1 ? ' (too high)' : ''}` : 'silent', quietMs > 5 ? `${quietMs} ms of silence at the start` : ''].filter(Boolean).join('. ') + '.'
+    mine.set(r.id, { name: file.name, buf, facts, shift: mine.get(r.id)?.shift || 0, vol: mine.get(r.id)?.vol ?? 80 })
+    if (clip !== c) return
+    showMine(r); c.pause(); c.mode('mine'); c.seek(0); c.toggle()
+  } catch { if (clip === c) $('#facts').textContent = 'This browser cannot read that file. Try a WAV.' }
+}
+
+/* ---- input ---- */
+let noteTimer = 0
+function flushNote() { if (!noteTimer) return; clearTimeout(noteTimer); noteTimer = 0; const n = $('#note'); if (n && open && n.value !== mark(open).note) save(open, { note: n.value }) }
+function save(id, part) { if (mode === 'wait') touched.add(id); setMark(id, part) }
+async function copy(text, b) {
+  let ok = true; try { await navigator.clipboard.writeText(text) } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove() }
+  const was = b.dataset.was ??= b.textContent; b.textContent = ok ? 'Copied' : 'Select the name and copy it'; setTimeout(() => b.textContent = was, 1400)
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset
+  if (d.id) { if (open === d.id) shut(); else openRow(d.id, { play: true, scroll: !!open }) }
+  else if (d.play) playSound(d.play)
+  else if (d.go) show(d.go)
+  else if (d.how) clip?.mode(d.how)
+  else if (d.rate) clip?.rate(+d.rate)
+  else if (d.t && clip) clip.seek(clip.r.before + +d.t)
+  else if (b.id === 'go') clip?.toggle()
+  else if (b.id === 'copy') copy(byId.get(open).files.join('\n'), b)
+  else if (b.id === 'clear') { clearAll(); draw() }
+  else if (b.id === 'fbtn') { const on = $('#filters').classList.toggle('show'); b.setAttribute('aria-expanded', on); if (on) $('#filters').scrollIntoView({ block: 'start' }) }
+})
+document.addEventListener('change', e => {
+  const t = e.target
+  if (t.dataset.work) { save(t.dataset.work, { state: t.value }) }
+  else if (t.dataset.f) { F[t.dataset.f] = t.value; draw() }
+  else if (t.id === 'pick') { takeFile(t.files[0]); t.value = '' }
+})
+let typing = 0
+document.addEventListener('input', e => {
+  const t = e.target, m = mine.get(open)
+  if (t.id === 'q') { clearTimeout(typing); typing = setTimeout(() => { words = t.value.toLowerCase().split(/\s+/).filter(Boolean); draw() }, 150) }
+  else if (t.id === 'note') { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 700) }
+  else if (t.id === 'seek') clip?.seek(+t.value)
+  else if (t.id === 'shift' && m) { m.shift = Math.max(-2000, Math.min(5000, +t.value || 0)); if (!clip.v.paused) clip.seek(0) }
+  else if (t.id === 'vol' && m) { m.vol = +t.value; $('#volt').textContent = m.vol + '%'; if (gain) gain.gain.value = m.vol / 100 }
+})
+addEventListener('pagehide', flushNote); document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote() })
+for (const type of ['dragover', 'dragleave', 'drop']) document.addEventListener(type, e => {
+  if (!e.dataTransfer?.types.includes('Files')) return
+  e.preventDefault(); $('#try')?.classList.toggle('over', type === 'dragover'); if (type === 'drop' && clip) takeFile(e.dataTransfer.files[0])
+})
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === 'Escape' && open) { const id = open; shut(); button(id)?.focus(); return }
+  if (t.matches('input:not([type=range]),select,textarea')) return
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (t.matches('input')) return
+    const all = $$('#list [data-id]'); if (!all.length) return
+    let i = all.indexOf(t.closest('[data-id]')); if (i < 0 && open) i = all.indexOf(button(open)); i = i < 0 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1)
+    const b = all[Math.max(0, Math.min(all.length - 1, i))]; e.preventDefault(); b.focus({ preventScroll: true }); b.closest('.item').scrollIntoView({ block: 'nearest' })
+  } else if (e.key === ' ' && (t === document.body || t.dataset.id || t.id === 'seek')) {
+    e.preventDefault(); const id = t.dataset.id || open
+    if (id && id === open) clip ? clip.toggle() : 0; else if (id) { const n = byId.get(id).now.find(n => D.sounds[n]?.src); if (n) playSound(n); else openRow(id, { play: true, focus: true }) }
+  }
+})
+document.addEventListener('keyup', e => { if (e.key === ' ' && e.target.dataset?.id) e.preventDefault() })
+
+/* ---- where we are ---- */
+function show(id) {
+  const r = byId.get(id); if (!r) return
+  if (!inTab[tab](r) || (tab === 'units' && !button(id))) tab = isNeed(r) && !isUnit(r) ? 'needs' : isUnit(r) ? 'units' : isMusic(r) ? 'music' : 'has'
+  if (open) shut(false); draw(); if (!button(id)) { clearAll(); draw() }
+  openRow(id, { focus: true })
+}
+function route() {
+  const h = location.hash.slice(1); if (h && h === open) return
+  if (byId.has(h)) return show(h)
+  const go = TABS[h] ? h : 'needs'; if (go === tab && $('#list').children.length && !open) return
+  tab = go; if (open) shut(false); draw(); scrollTo(0, Math.min(scrollY, $('nav').offsetTop))
+}
+$('#tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<a href="#${k}">${t} <span>${k === 'deliver' ? '' : D.rows.filter(inTab[k]).length}</span></a>`).join('')
+$('#tabs').addEventListener('click', e => { const a = e.target.closest('a'); if (a && open && a.hash.slice(1) === tab) { e.preventDefault(); shut() } })
+addEventListener('hashchange', route)
+const navSize = new ResizeObserver(() => document.documentElement.style.setProperty('--nav', $('nav').offsetHeight + 8 + 'px')); navSize.observe($('nav')); document.documentElement.style.setProperty('--nav', $('nav').offsetHeight + 8 + 'px')
+drawTop(); drawSync(); route(); connect()
+}
+</script>
+</body>
+</html>
